@@ -185,6 +185,8 @@
   <input type="range" id="r_rad" min="6" max="100" step="1" value="17" title="Interaction radius — how far neighboring particles can affect each other.">
   <div class="row"><span title="Air resistance that drains particle velocity over time.">drag</span><span id="v_drag">0.6%</span></div>
   <input type="range" id="r_drag" min="0" max="80" step="1" value="6" title="Air resistance that drains particle velocity over time.">
+  <div class="row"><span title="Distance from the screen center (as a fraction of the shorter screen side) where particles reappear after leaving the screen in VOID edge mode.">respawn radius</span><span id="v_respawn">0.42</span></div>
+  <input type="range" id="r_respawn" min="0" max="50" step="1" value="42" title="Distance from the screen center (as a fraction of the shorter screen side) where particles reappear after leaving the screen in VOID edge mode.">
   <div class="grid">
     <button id="b_bounds" class="wide" title="Cycle what happens at the simulation edges (bounce / wrap / void).">EDGE: BOUNCE</button>
   </div>
@@ -281,6 +283,7 @@ const OFF_X = [1, -1, 0, 1], OFF_Y = [0, 1, 1, 1];
 const P = {
   gravity: 0, pressure: 340, cohesion: 120, viscosity: 0.14,
   radius: 17, drag: 0.006, spin: 0.30,
+  respawn: 0.42,        // void-mode respawn ring radius, × min(W,H)
   wells: 3, wellMass: 1, pointer: 1, pointerSwirl: 0.55,
   trail: 0.86, size: 1, glow: 0.85,
   bounds: 0,            // 0 bounce · 1 wrap · 2 void
@@ -663,8 +666,9 @@ function physics(dt){
     } else {                                 // void → respawn at an edge
       if (nx2 < -60 || nx2 > W + 60 || ny2 < -60 || ny2 > H + 60){
         const a = Math.random() * Math.PI * 2;
-        nx2 = W / 2 + Math.cos(a) * Math.min(W, H) * 0.42;
-        ny2 = H / 2 + Math.sin(a) * Math.min(W, H) * 0.42;
+        const rr = Math.min(W, H) * P.respawn;
+        nx2 = W / 2 + Math.cos(a) * rr;
+        ny2 = H / 2 + Math.sin(a) * rr;
         nvx = -Math.cos(a) * 40; nvy = -Math.sin(a) * 40;
       }
     }
@@ -970,6 +974,7 @@ S.coh   = slider('r_coh','v_coh',    x => P.cohesion = x,       x => x);
 S.visc  = slider('r_visc','v_visc',  x => P.viscosity = x/100,  x => (x/100).toFixed(2));
 S.rad   = slider('r_rad','v_rad',    x => P.radius = x,         x => x);
 S.drag  = slider('r_drag','v_drag',  x => P.drag = x/1000,      x => (x/10).toFixed(1)+'%');
+S.respawn = slider('r_respawn','v_respawn', x => P.respawn = x/100, x => (x/100).toFixed(2));
 S.spin  = slider('r_spin','v_spin',  x => P.spin = x/100,       x => (x/100).toFixed(2));
 S.wells = slider('r_wells','v_wells',x => P.wells = x,          x => x);
 S.mass  = slider('r_mass','v_mass',  x => P.wellMass = x/100,   x => (x/100).toFixed(2));
@@ -1036,7 +1041,8 @@ function setQualityMode(mode){
 const SLIDER_KEYS = {
   count: 'n', grav: 'g', press: 'p', coh: 'ch', visc: 'vi', rad: 'r',
   drag: 'd', spin: 'sp', wells: 'w', mass: 'm', ptr: 'pf', pswirl: 'ps',
-  tilt: 'tf', trail: 'tr', size: 'sz', glow: 'gl', simspeed: 'ss'
+  tilt: 'tf', trail: 'tr', size: 'sz', glow: 'gl', simspeed: 'ss',
+  respawn: 'rr'
 };
 
 function serializeState(){
@@ -1125,31 +1131,31 @@ el('b_share').addEventListener('click', () => {
 let currentPreset = null;
 const PRESETS = {
   nebula: { seed:'rand', color:2, bounds:1, links:false, wellViz:true, s:{
-    count:1000, grav:0, press:330, coh:80, visc:14, rad:18, drag:5, spin:44,
+    count:1000, grav:0, press:330, coh:80, visc:14, rad:18, drag:5, spin:44, respawn:42,
     wells:4, mass:115, ptr:110, pswirl:55, trail:90, size:95, glow:88 } },
   fluid:  { seed:'block', color:1, bounds:0, links:false, wellViz:true, s:{
-    count:900, grav:34, press:620, coh:210, visc:15, rad:30, drag:0, spin:0,
+    count:900, grav:34, press:620, coh:210, visc:15, rad:30, drag:0, spin:0, respawn:42,
     wells:0, mass:0, ptr:70, pswirl:55, trail:40, size:130, glow:80 } },
   galaxy: { seed:'disc', color:3, bounds:2, links:false, wellViz:true, s:{
-    count:1000, grav:0, press:70, coh:20, visc:2, rad:11, drag:0, spin:8,
+    count:1000, grav:0, press:70, coh:20, visc:2, rad:11, drag:0, spin:8, respawn:42,
     wells:2, mass:170, ptr:120, pswirl:55, trail:94, size:70, glow:75 } },
   storm:  { seed:'rand', color:0, bounds:0, links:false, wellViz:true, s:{
-    count:1000, grav:0, press:480, coh:60, visc:8, rad:19, drag:2, spin:88,
+    count:1000, grav:0, press:480, coh:60, visc:8, rad:19, drag:2, spin:88, respawn:42,
     wells:6, mass:150, ptr:160, pswirl:55, trail:90, size:95, glow:95 } },
   web:    { seed:'rand', color:1, bounds:0, links:true, wellViz:true, s:{
-    count:1000, grav:0, press:260, coh:150, visc:22, rad:34, drag:12, spin:0,
+    count:1000, grav:0, press:260, coh:150, visc:22, rad:34, drag:12, spin:0, respawn:42,
     wells:2, mass:60, ptr:80, pswirl:55, trail:58, size:115, glow:72 } },
   zerog:  { seed:'rand', color:2, bounds:1, links:false, wellViz:true, s:{
-    count:1000, grav:0, press:560, coh:0, visc:0, rad:14, drag:0, spin:0,
+    count:1000, grav:0, press:560, coh:0, visc:0, rad:14, drag:0, spin:0, respawn:42,
     wells:0, mass:0, ptr:120, pswirl:55, trail:70, size:85, glow:70 } },
   sun:    { seed:'disc', color:1, bounds:2, links:false, wellViz:true, s:{
-    count:800, grav:0, press:900, coh:0, visc:8, rad:40, drag:0, spin:88,
+    count:800, grav:0, press:900, coh:0, visc:8, rad:40, drag:0, spin:88, respawn:42,
     wells:0, mass:150, ptr:160, pswirl:55, trail:90, size:95, glow:95 } },
   lava:   { seed:'rand', color:1, bounds:0, links:false, wellViz:false, s:{
-    count:1000, grav:0, press:180, coh:95, visc:4, rad:26, drag:2, spin:93,
+    count:1000, grav:0, press:180, coh:95, visc:4, rad:26, drag:2, spin:93, respawn:42,
     wells:3, mass:165, ptr:165, pswirl:-140, trail:11, size:200, glow:95 } },
   unstable: { seed:'rand', color:2, bounds:2, links:false, wellViz:true, s:{
-    count:1000, grav:0, press:10, coh:55, visc:10, rad:83, drag:0, spin:-66,
+    count:1000, grav:0, press:10, coh:55, visc:10, rad:83, drag:0, spin:-66, respawn:42,
     wells:0, mass:0, ptr:840, pswirl:200, trail:33, size:255, glow:61 } }
 };
 

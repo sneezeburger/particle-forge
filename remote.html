@@ -76,6 +76,8 @@ const SLIDERS = [
     desc:'Interaction radius — how far neighboring particles can affect each other.' },
   { key:'drag',  label:'drag',               cat:'simulation', min:0,   max:80,   step:1,   fmt:x=>(x/10).toFixed(1)+'%',
     desc:'Air resistance that drains particle velocity over time.' },
+  { key:'respawn', label:'respawn radius',   cat:'simulation', min:0,   max:50,   step:1,   fmt:x=>(x/100).toFixed(2),
+    desc:'Distance from the screen center (as a fraction of the shorter screen side) where particles reappear after leaving the screen in VOID edge mode.' },
   { key:'wells', label:'wells',              cat:'force',      min:0,   max:8,    step:1,   fmt:x=>x,
     desc:'Number of attracting/repelling gravity wells active in the scene.' },
   { key:'mass',  label:'well mass',          cat:'force',      min:0,   max:300,  step:5,   fmt:x=>(x/100).toFixed(2),
