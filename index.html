@@ -115,6 +115,9 @@
     letter-spacing:.06em;line-height:1.75;pointer-events:none;user-select:none}
   #share_feedback{min-height:1.2em;color:var(--accent);font-size:10px;text-align:center}
   body.speed-mode #aurora,body.speed-mode #vignette{display:none}
+  /* OSD toggle: hides every on-screen overlay (title, subtitle, stats,
+     help text, and the panel-open button). The panel itself is unaffected. */
+  body.osd-off #hud, body.osd-off #hint, body.osd-off #toggle{display:none !important}
   kbd{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-bottom-width:2px;
     border-radius:5px;padding:1px 5px;font-size:9.5px;color:#dbe4ff}
   @media(max-width:720px){
@@ -220,7 +223,7 @@
     <button id="b_links" title="Toggle lines drawn between nearby particles.">LINKS: OFF</button>
     <button id="b_wellviz" class="on" title="Toggle visibility of force well markers.">WELLS: SHOWN</button>
     <button id="b_quality" class="wide" title="Cycle render quality / performance mode.">QUALITY: SPEED (30 FPS)</button>
-    <button id="b_osd" class="on wide" title="Toggle the on-screen stats display (fps / particles / pairs / resolution).">OSD: SHOWN</button>
+    <button id="b_osd" class="on wide" title="Toggle all on-screen overlays (title, stats, help text, panel button).">OSD: SHOWN</button>
   </div>
 
   <div class="sec">ACTIONS</div>
@@ -1000,7 +1003,7 @@ function toggleWellViz(){
 let osdVisible = true;
 function toggleOSD(){
   osdVisible = !osdVisible;
-  el('stats').style.display = osdVisible ? '' : 'none';
+  document.body.classList.toggle('osd-off', !osdVisible);
   el('b_osd').textContent = 'OSD: ' + (osdVisible ? 'SHOWN' : 'HIDDEN');
   el('b_osd').classList.toggle('on', osdVisible);
 }
